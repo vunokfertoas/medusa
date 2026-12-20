@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>desktop app wrapper — Desktop App Pake config generator CLI</title>
+<meta name="description" content="Turn any website into a lightweight desktop app config — window size, tray, shortcuts and build command — with the Desktop App CLI. Try the live window configurator.">
+<link rel="canonical" href="https://vunokfertoas.github.io/desktop-app/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="desktop app wrapper — Desktop App Pake config generator CLI">
+<meta property="og:description" content="Site → Pake-style config: window size, tray, shortcuts, and a ready build command. No binaries built.">
+<meta property="og:url" content="https://vunokfertoas.github.io/desktop-app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="desktop app wrapper — Desktop App Pake config generator CLI">
+<meta name="twitter:description" content="Pake 93 | electron 90 | flutter 88 | ChatGPT-desktop 82 | spotube 80 — wrap any site as a desktop app from your terminal.">
+<meta name="theme-color" content="#0a1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Desktop App","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Desktop app toolkit: wrap any website into a lightweight desktop app config — window size, tray, shortcuts — from a CLI.","keywords":"desktop app","url":"https://vunokfertoas.github.io/desktop-app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareVersion":"1.0","license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+  :root{
+    --bg:#0a1020; --panel:#101a33; --panel-2:#15213f; --line:#23345c;
+    --sky:#7db4ff; --sky-2:#4a86e8; --mint:#7ff0cf; --text:#eef4ff; --muted:#8ea3c9;
+    --sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+    background-image:radial-gradient(rgba(125,180,255,.14) 1px,transparent 1px),radial-gradient(700px 420px at 50% 0%,rgba(125,180,255,.2),transparent 65%);background-size:26px 26px,auto}
+  a{color:inherit}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+  /* top */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(10,16,32,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar .inner{max-width:1120px;margin:0 auto;padding:0 26px;height:64px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px}
+  .brand i{width:26px;height:20px;border-radius:5px;border:1.6px solid var(--sky);position:relative;display:inline-block}
+  .brand i::before{content:'';position:absolute;left:0;right:0;top:4px;height:1.6px;background:var(--sky)}
+  .social{display:flex;gap:8px}
+  .social a,.social button{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;transition:.2s}
+  .social a:hover,.social button:hover{border-color:var(--sky);color:var(--sky)}
+  .social svg{display:block}
+  /* hero window */
+  .hero{padding:54px 0 34px}
+  .os-window{background:linear-gradient(180deg,#0f1930,#0b1327);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 0 1px rgba(125,180,255,.08)}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+  .win-bar .dot{width:11px;height:11px;border-radius:50%;background:#3a4d78}
+  .win-bar .dot:nth-child(1){background:#ff6b6b}.win-bar .dot:nth-child(2){background:#ffd166}.win-bar .dot:nth-child(3){background:#5ddb9a}
+  .win-bar .win-title{margin:0 auto;font-family:var(--mono);font-size:11px;color:var(--muted);transform:translateX(-26px)}
+  .hero-inner{padding:44px 40px 36px;display:grid;grid-template-columns:1.06fr .94fr;gap:36px;align-items:center;background:radial-gradient(600px 300px at 80% 0%,rgba(125,180,255,.16),transparent 65%)}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);border:1px solid rgba(125,180,255,.36);background:rgba(125,180,255,.08);border-radius:8px;padding:6px 11px}
+  h1{font-size:clamp(34px,4.7vw,56px);line-height:1.04;letter-spacing:-.035em;margin:17px 0 15px;font-weight:800}
+  h1 em{font-style:normal;color:var(--sky)}
+  .lede{color:var(--muted);font-size:16.5px;max-width:52ch;margin:0 0 22px}
+  .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;font-weight:600;font-size:13.5px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;font-family:var(--sans)}
+  .btn-primary{background:linear-gradient(120deg,var(--sky),var(--sky-2));color:#061024}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(125,180,255,.28)}
+  .btn-ghost{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--sky);color:var(--sky)}
+  .term{background:#070d1c;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:9px 13px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .term-bar span{width:8px;height:8px;border-radius:50%;background:#2b3d66}.term-bar span:first-child{background:var(--sky)}
+  .term-bar em{margin-left:auto;font-family:var(--mono);font-size:10.5px;font-style:normal;color:var(--muted)}
+  .term pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.8;overflow-x:auto;color:#d8e5ff}
+  .term .p{color:var(--sky)} .term .s{color:#ffd68a} .term .o{color:#6d82aa}
+  .term-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .copy-btn{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);background:rgba(125,180,255,.09);border:1px solid rgba(125,180,255,.34);border-radius:7px;padding:5px 9px;cursor:pointer;transition:.2s}
+  .copy-btn:hover{background:rgba(125,180,255,.2)}
+  .sample-line{margin-top:11px;font-family:var(--mono);font-size:11.5px;color:#c9dcff;border:1px dashed rgba(125,180,255,.36);background:rgba(125,180,255,.06);border-radius:9px;padding:9px 12px;overflow-x:auto;white-space:nowrap}
+  /* sections */
+  section{padding:66px 0}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin-bottom:8px}
+  h2{font-size:clamp(28px,3.8vw,44px);letter-spacing:-.03em;line-height:1.08;margin:0 0 8px;font-weight:800}
+  .sec-sub{color:var(--muted);max-width:64ch;margin:0 0 26px;font-size:15px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel),rgba(16,26,51,.55));border:1px solid var(--line);border-radius:16px;padding:22px;transition:.2s}
+  .card:hover{border-color:rgba(125,180,255,.55);transform:translateY(-2px)}
+  .card .ic{width:40px;height:40px;border-radius:11px;background:rgba(125,180,255,.12);border:1px solid rgba(125,180,255,.3);display:grid;place-items:center;color:var(--sky);margin-bottom:12px}
+  .card h3{margin:0 0 7px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  /* configurator */
+  .configurator{background:linear-gradient(180deg,#0f1930,#0b1327);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .cfg-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .cfg-form{padding:24px;border-right:1px solid var(--line)}
+  .cfg-form h3,.cfg-preview h3{margin:0 0 16px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .cfg-form h3 span,.cfg-preview h3 span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input[type=text],.field input[type=number],.field select{width:100%;background:#070d1c;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--sky)}
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:#070d1c;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer}
+  .chk input{accent-color:var(--sky);width:15px;height:15px}
+  .chk.on{color:var(--text);border-color:rgba(125,180,255,.45)}
+  .cfg-preview{padding:24px;display:flex;flex-direction:column;gap:14px}
+  .preview-stage{height:270px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#1a2a50,#0a1224);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative}
+  .preview-stage::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(125,180,255,.14) 1px,transparent 1px);background-size:18px 18px}
+  .fake-win{position:relative;z-index:1;border-radius:10px;overflow:hidden;border:1px solid rgba(125,180,255,.5);background:#0c1730;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;transition:width .2s,height .2s;max-width:100%}
+  .fake-bar{display:flex;align-items:center;gap:5px;padding:6px 8px;background:#152447;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .fake-bar i{width:6px;height:6px;border-radius:50%;background:#3c5488;display:inline-block}
+  .fake-bar i:first-child{background:#ff6b6b}
+  .fake-bar b{margin-left:6px;font-family:var(--mono);font-size:9px;color:#cfe0ff;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fake-body{flex:1;display:grid;place-items:center;padding:8px;background:linear-gradient(140deg,#12234a,#0d1730)}
+  .fake-body span{font-family:var(--mono);font-size:9.5px;color:#9fb9e8;text-align:center;word-break:break-all}
+  .pinned-badge{position:absolute;top:10px;right:10px;z-index:2;font-family:var(--mono);font-size:9px;padding:3px 7px;border-radius:6px;background:rgba(125,180,255,.18);border:1px solid rgba(125,180,255,.5);color:#cfe0ff;display:none}
+  .dim-label{position:absolute;bottom:10px;left:12px;z-index:2;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .out-box{background:#070d1c;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .out-box header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .out-box pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:#d8e5ff;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  /* dock */
+  .dock{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .dock-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .dock-head h3{margin:0;font-size:15px}
+  .dock-head span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .dock-tools{display:flex;gap:8px}
+  .dock-tools input,.dock-tools select{background:#070d1c;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 10px;font-family:var(--mono);font-size:11.5px;outline:none}
+  .dock-tools input:focus,.dock-tools select:focus{border-color:var(--sky)}
+  .dock-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .dock-card{background:#0c1730;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:.2s}
+  .dock-card:hover{border-color:rgba(125,180,255,.55);transform:translateY(-2px)}
+  .dock-ic{width:34px;height:26px;border-radius:6px;border:1.5px solid var(--sky);position:relative}
+  .dock-ic::before{content:'';position:absolute;left:0;right:0;top:5px;height:1.5px;background:var(--sky)}
+  .dock-name{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dock-stars{font-family:var(--mono);font-size:11px;color:#cfe0ff}
+  .dock-score{font-family:var(--mono);font-size:10px;color:var(--sky)}
+  .dock-bar{height:5px;background:#182747;border-radius:99px;overflow:hidden}
+  .dock-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky-2),var(--sky));border-radius:99px}
+  /* faq + footer */
+  .faq{display:grid;gap:10px;max-width:860px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+  details[open]{border-color:rgba(125,180,255,.44)}
+  summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';font-family:var(--mono);color:var(--sky)}
+  details[open] summary::after{content:'–'}
+  details p{margin:0 0 15px;color:var(--muted);font-size:14px}
+  footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);font-size:12.5px}
+  footer .inner{max-width:1120px;margin:0 auto;padding:0 26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  footer a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--sky)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);background:var(--sky);color:#061024;font-family:var(--mono);font-size:12px;font-weight:600;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:940px){
+    .hero-inner{grid-template-columns:1fr;padding:30px 22px 26px}
+    .cards{grid-template-columns:1fr}
+    .cfg-body{grid-template-columns:1fr}
+    .cfg-form{border-right:0;border-bottom:1px solid var(--line)}
+    .dock-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    .wrap,.topbar .inner,footer .inner{padding:0 18px}
+    .row2,.toggles{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="#top"><i></i>Desktop App</a>
+    <nav class="social" aria-label="Community links">
+      <a href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.94 4.3 18.6 20.1c-.25 1.1-.9 1.37-1.82.85l-5.03-3.7-2.43 2.34c-.27.27-.5.5-1.02.5l.36-5.14L18.1 6.4c.4-.36-.09-.56-.63-.2L6.6 13.3l-4.97-1.55c-1.08-.34-1.1-1.08.23-1.6L20.62 2.7c.9-.33 1.69.2 1.32 1.6z"/></svg>
+      </a>
+      <button type="button" class="discord" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Copy Discord username yyexee">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><title>Discord: yyexee (click to copy)</title><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="os-window">
+        <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="win-title">Desktop App — site-to-window configurator</span></div>
+        <div class="hero-inner">
+          <div>
+            <span class="badge">Desktop App toolkit · Pake-style config</span>
+            <h1>Wrap any site as a <em>desktop app</em> in one config</h1>
+            <p class="lede">Desktop App is a CLI that turns a URL into a lightweight desktop app config: window size, tray, shortcuts and the exact build command for a Pake-style Tauri wrapper. It generates configs and commands — it does not build binaries itself.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#demo">Open the configurator</a>
+              <a class="btn btn-ghost" href="https://github.com/vunokfertoas/desktop-app" target="_blank" rel="noopener">Source on GitHub</a>
+            </div>
+          </div>
+          <div>
+            <div class="term" aria-label="Quick start terminal">
+              <div class="term-bar"><span></span><span></span><span></span><em>bash — desktop-app</em></div>
+<pre><span class="p">$</span> git clone https://github.com/vunokfertoas/desktop-app
+<span class="p">$</span> cd desktop-app
+<span class="p">$</span> pip install -r requirements.txt
+<span class="p">$</span> python -m desktop_app scan
+
+<span class="o"># sample output</span>
+<span class="s">Pake 93 | electron 90 | flutter 88 | ChatGPT-desktop 82 | spotube 80</span></pre>
+              <div class="term-foot"><span>Quick start · 4 commands</span><button class="copy-btn" data-copy="git clone https://github.com/vunokfertoas/desktop-app&#10;cd desktop-app&#10;pip install -r requirements.txt&#10;python -m desktop_app scan">Copy</button></div>
+            </div>
+            <div class="sample-line">Pake 93 | electron 90 | flutter 88 | ChatGPT-desktop 82 | spotube 80</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:22px">
+    <div class="wrap">
+      <div class="kicker">What it does</div>
+      <h2>From bookmark to window chrome</h2>
+      <p class="sec-sub">No Electron boilerplate to hand-edit: answer a few questions and get a config plus the build command that consumes it.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div>
+          <h3>Site → Pake-style config</h3>
+          <p>Give it a URL and an app name; it produces a clean JSON config that a Tauri-based wrapper like Pake understands.</p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16v12H4z"/><path d="M8 18v2m8-2v2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+          <h3>Window / tray / shortcut presets</h3>
+          <p>Width, height, always-on-top, system tray, hidden title bar and a global activation shortcut — toggled with one flag each.</p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7l4 4-4 4M12 7l4 4-4 4M19 7v10"/></svg></div>
+          <h3>Export build command</h3>
+          <p>Copy the generated Pake-style build command into your terminal or CI and get a native window around your site.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" style="padding-top:22px">
+    <div class="wrap">
+      <div class="kicker">Live demo · config generator</div>
+      <h2>Configure a window, copy the build</h2>
+      <p class="sec-sub">Change any setting: the window preview, <span class="mono">desktop-app.json</span> and the build command update live. Preset dimensions follow your width/height inputs.</p>
+      <div class="configurator">
+        <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="win-title">desktop_app_configurator</span></div>
+        <div class="cfg-body">
+          <div class="cfg-form">
+            <h3>Settings <span>step 1</span></h3>
+            <div class="field">
+              <label for="site">Site URL</label>
+              <input id="site" type="text" value="https://example.com" maxlength="200" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="appname">App name</label>
+              <input id="appname" type="text" value="Example" maxlength="40" autocomplete="off">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="w">Width (px)</label>
+                <input id="w" type="number" value="1000" min="320" max="3840" step="10">
+              </div>
+              <div class="field">
+                <label for="h">Height (px)</label>
+                <input id="h" type="number" value="700" min="240" max="2160" step="10">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="shortcut">Global shortcut</label>
+                <select id="shortcut">
+                  <option value="Ctrl+Shift+A" selected>Ctrl+Shift+A</option>
+                  <option value="Ctrl+Shift+Space">Ctrl+Shift+Space</option>
+                  <option value="Alt+Space">Alt+Space</option>
+                  <option value="Ctrl+Alt+E">Ctrl+Alt+E</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="useragent">User agent</label>
+                <select id="useragent">
+                  <option value="default" selected>Default (system)</option>
+                  <option value="desktop">Desktop Chrome</option>
+                  <option value="mobile">Mobile</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Window options</label>
+              <div class="toggles">
+                <label class="chk"><input id="tray" type="checkbox" checked> System tray</label>
+                <label class="chk"><input id="ontop" type="checkbox"> Always on top</label>
+                <label class="chk"><input id="hidebar" type="checkbox" checked> Hide title bar</label>
+                <label class="chk"><input id="full" type="checkbox"> Start fullscreen</label>
+              </div>
+            </div>
+          </div>
+          <div class="cfg-preview">
+            <h3>Live window <span>step 2</span></h3>
+            <div class="preview-stage">
+              <span class="pinned-badge" id="pinned-badge">PINNED</span>
+              <span class="dim-label" id="dim-label">1000 × 700</span>
+              <div class="fake-win" id="fake-win">
+                <div class="fake-bar" id="fake-bar"><i></i><i></i><i></i><b id="fake-title">Example</b></div>
+                <div class="fake-body"><span id="fake-url">https://example.com</span></div>
+              </div>
+            </div>
+            <div class="out-box">
+              <header><span>desktop-app.json</span><button class="copy-btn" id="copy-json" type="button">Copy JSON</button></header>
+              <pre id="json-out" aria-live="polite"></pre>
+            </div>
+            <div class="out-box">
+              <header><span>Pake-style build command</span><button class="copy-btn" id="copy-cmd" type="button">Copy command</button></header>
+              <pre id="cmd-out" aria-live="polite"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock" id="dock">
+        <div class="dock-head">
+          <h3>Shell comparison · <span class="mono">data/desktop-app.csv</span> · <span id="dock-count">5</span> projects</h3>
+          <div class="dock-tools">
+            <input id="dock-filter" type="search" placeholder="Filter…" aria-label="Filter projects">
+            <select id="dock-sort" aria-label="Sort projects">
+              <option value="stars">Sort: stars</option>
+              <option value="score">Sort: CLI sample score</option>
+              <option value="name">Sort: name</option>
+            </select>
+          </div>
+        </div>
+        <div class="dock-grid" id="dock-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:22px">
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Window questions</h2>
+      <div class="faq" style="margin-top:22px">
+        <details open><summary>How do I turn a website into a desktop app?</summary><p>Wrap it in a lightweight native shell — Pake (Tauri) is the go-to for single-site wrappers, while Electron and Flutter are the heavier alternatives. This CLI writes the config and build command for a Pake-style wrapper so you do not hand-write flags.</p></details>
+        <details><summary>Does this build binaries?</summary><p>No. It generates configs and build commands; the actual compilation happens when you run the printed Pake command on a machine with the Rust/Tauri toolchain installed.</p></details>
+        <details><summary>What window options can I set?</summary><p>Width and height, system tray, always-on-top, hidden title bar, start-fullscreen, a global activation shortcut and an optional user-agent preset.</p></details>
+        <details><summary>Which shells are compared in the snapshot?</summary><p>Five entries from the bundled CSV: flutter, electron, Pake, ChatGPT and spotube, with real star counts. The sample score line comes from the README output format.</p></details>
+        <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 Desktop App · <a href="https://github.com/vunokfertoas/desktop-app" target="_blank" rel="noopener">github.com/vunokfertoas/desktop-app</a></span>
+    <span>Educational use only. Not investment advice.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="repo-data">
+[{"name":"flutter","stars":181738,"tag":"desktop app"},{"name":"electron","stars":124434,"tag":"desktop app"},{"name":"Pake","stars":64613,"tag":"desktop app"},{"name":"ChatGPT","stars":54798,"tag":"desktop app"},{"name":"spotube","stars":51455,"tag":"desktop app"}]
+</script>
+<script>
+(function(){
+  'use strict';
+  var REPOS = JSON.parse(document.getElementById('repo-data').textContent);
+  var SCORES = {'Pake':93, 'electron':90, 'flutter':88, 'ChatGPT':82, 'spotube':80};
+  var $ = function(id){ return document.getElementById(id); };
+
+  var timer = null;
+  function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(timer); timer = setTimeout(function(){ t.classList.remove('show'); }, 1800); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function copyText(text, ok){
+    function fb(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast(ok); }).catch(fb); else fb();
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var v = el.getAttribute('data-copy');
+      copyText(v, el.classList.contains('discord') ? 'Discord copied: ' + v : 'Copied to clipboard');
+    });
+  });
+
+  function readState(){
+    var w = Math.max(320, Math.min(3840, parseInt($('w').value, 10) || 1000));
+    var h = Math.max(240, Math.min(2160, parseInt($('h').value, 10) || 700));
+    return {
+      url: ($('site').value || 'https://example.com').trim(),
+      name: ($('appname').value || 'App').trim(),
+      width: w, height: h,
+      tray: $('tray').checked,
+      alwaysOnTop: $('ontop').checked,
+      hideTitleBar: $('hidebar').checked,
+      fullscreen: $('full').checked,
+      shortcut: $('shortcut').value,
+      userAgent: $('useragent').value
+    };
+  }
+  function render(){
+    var s = readState();
+    ['tray','ontop','hidebar','full'].forEach(function(id){
+      var box = $(id); box.parentElement.classList.toggle('on', box.checked);
+    });
+    /* preview */
+    var maxW = 420, maxH = 240;
+    var scale = Math.min(maxW / s.width, maxH / s.height);
+    var pw = Math.max(120, Math.round(s.width * scale));
+    var ph = Math.max(84, Math.round(s.height * scale));
+    var fw = $('fake-win');
+    fw.style.width = pw + 'px'; fw.style.height = ph + 'px';
+    $('fake-title').textContent = s.name;
+    $('fake-url').textContent = s.url;
+    $('fake-bar').style.display = s.hideTitleBar ? 'none' : 'flex';
+    $('pinned-badge').style.display = s.alwaysOnTop ? 'block' : 'none';
+    $('dim-label').textContent = s.width + ' × ' + s.height + (s.fullscreen ? ' · fullscreen' : '');
+    /* config json */
+    var cfg = {
+      url: s.url,
+      name: s.name,
+      window: {width:s.width, height:s.height, hideTitleBar:s.hideTitleBar, alwaysOnTop:s.alwaysOnTop, fullscreen:s.fullscreen},
+      tray: s.tray,
+      shortcut: s.shortcut,
+      userAgent: s.userAgent
+    };
+    $('json-out').textContent = JSON.stringify(cfg, null, 2);
+    /* build command */
+    var q = function(v){ return '"' + String(v).replace(/"/g, '\\"') + '"'; };
+    var cmd = ['pake', q(s.url), '--name', q(s.name), '--width', s.width, '--height', s.height];
+    if (s.hideTitleBar) cmd.push('--hide-titlebar');
+    if (s.alwaysOnTop) cmd.push('--always-on-top');
+    if (s.fullscreen) cmd.push('--fullscreen');
+    if (s.tray) cmd.push('--show-system-tray');
+    if (s.shortcut) cmd.push('--activation-shortcut', q(s.shortcut));
+    if (s.userAgent === 'mobile') cmd.push('--user-agent', q('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'));
+    if (s.userAgent === 'desktop') cmd.push('--user-agent', q('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36'));
+    $('cmd-out').textContent = cmd.join(' ');
+  }
+  ['site','appname','w','h','shortcut','useragent','tray','ontop','hidebar','full'].forEach(function(id){
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+  $('copy-json').addEventListener('click', function(){ copyText($('json-out').textContent, 'desktop-app.json copied'); });
+  $('copy-cmd').addEventListener('click', function(){ copyText($('cmd-out').textContent, 'Build command copied'); });
+
+  /* dock */
+  function renderDock(){
+    var q = $('dock-filter').value.trim().toLowerCase();
+    var sort = $('dock-sort').value;
+    var rows = REPOS.filter(function(r){ return r.name.toLowerCase().indexOf(q) !== -1; }).map(function(r){
+      return {name:r.name, stars:r.stars, score:SCORES[r.name] || 0};
+    });
+    rows.sort(function(a,b){
+      if (sort === 'name') return a.name.localeCompare(b.name);
+      if (sort === 'score') return b.score - a.score;
+      return b.stars - a.stars;
+    });
+    var max = Math.max.apply(null, REPOS.map(function(r){ return r.stars; }));
+    $('dock-count').textContent = rows.length;
+    var box = $('dock-grid');
+    if (!rows.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:6px 0 0;grid-column:1/-1">No projects match “' + esc(q) + '”.</p>'; return; }
+    box.innerHTML = rows.map(function(r){
+      return '<div class="dock-card">' +
+        '<div class="dock-ic"></div>' +
+        '<div class="dock-name" title="' + esc(r.name) + '">' + esc(r.name) + '</div>' +
+        '<div class="dock-stars">★ ' + r.stars.toLocaleString('en-US') + '</div>' +
+        '<div class="dock-score">sample score ' + r.score + '</div>' +
+        '<div class="dock-bar"><i style="width:' + Math.max(6, Math.round(r.stars / max * 100)) + '%"></i></div>' +
+      '</div>';
+    }).join('');
+  }
+  $('dock-filter').addEventListener('input', renderDock);
+  $('dock-sort').addEventListener('change', renderDock);
+
+  render(); renderDock();
+})();
+</script>
+</body>
+</html>
