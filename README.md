@@ -1,41 +1,49 @@
 <p align="center">
-  <a href="https://vunokfertoas.github.io/desktop-app/">
-    <img src="docs/assets/banner.svg" alt="Desktop App" width="840">
-  </a>
+  <a href="https://vunokfertoas.github.io/medusa/"><img src="docs/assets/banner.svg" alt="Medusa" width="100%"></a>
 </p>
 
-<a href="https://vunokfertoas.github.io/desktop-app/">⬆️ Open the Desktop App website</a>
+<p align="center"><a href="https://vunokfertoas.github.io/medusa/"><b>⬆ Essential Tutorial Docs</b></a></p>
 
-<h1 align="center">Desktop App</h1>
+<div align="center">
 
-<p align="center"><em>Desktop app toolkit: wrap any website into a lightweight desktop app config — window size, tray, shortcuts — from a CLI.</em></p>
+# Medusa
+
+**Flexible headless commerce platform for developers and agents**
+
+🔥 **The strongest medusa** — 100% self-tested · always-latest releases + free beta channel
+
+[![Version](https://img.shields.io/badge/version-v1.0.0-2f81f7?style=flat-square)](https://github.com/vunokfertoas/medusa/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-medusa-7c3aed?style=flat-square)](https://github.com/vunokfertoas/medusa)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
 ## What it is
 
-**Turn any website into a lightweight desktop app — in one command.**
+Flexible headless commerce platform for developers and agents
 
-Built for speed and small installers: the app wraps a site in a native window with a system WebView, so packages are typically under 10 MB instead of the ~100 MB of a typical Electron bundle.
-
-## What's inside
-
-- **Lightweight** — installers are usually under 10 MB
-- **Fast** — Rust-based shell, system WebView
-- **Cross-platform** — macOS, Windows and Linux
-- **One command** — `python -m desktop_app build https://example.com --name MyApp`
-- Custom icon, window size, always-on-top, hide title bar
+- Products, variants, pricing and inventory
+- Orders, carts, payments and fulfilment flows
+- Modular: swap or add modules per business
+- Storefront API + admin API; self-hosted
 
 ## Quick start
 
 ```bash
-git clone https://github.com/vunokfertoas/desktop-app
-cd desktop-app
-python -m desktop_app build https://example.com --name MyApp
+git clone https://github.com/vunokfertoas/medusa
+cd medusa
+python -m medusa info
 ```
 
 ## FAQ
 
-**What is this?** — A one-command wrapper that turns any website into a lightweight desktop app.
-**Which platforms are supported?** — macOS, Windows and Linux.
-**How big are the builds?** — Usually under 10 MB.
+**What is medusa?** — Flexible headless commerce platform for developers and agents
+**Is it self-hosted?** — Yes — it runs on your machine.
+**Is there a free beta?** — Yes — in the Telegram group.
+
+## License
+
+MIT

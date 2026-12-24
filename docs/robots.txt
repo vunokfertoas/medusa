@@ -1,4 +1,0 @@
-﻿User-agent: *
-Allow: /
-
-Sitemap: https://vunokfertoas.github.io/desktop-app/sitemap.xml
