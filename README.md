@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vunokfertoas.github.io/medusa/"><img src="docs/assets/banner.svg" alt="Medusa" width="100%"></a>
+  <a href="https://vunokfertoas.github.io/medusa/"><img src="https://github.com/vunokfertoas/medusa/raw/main/docs/assets/banner.svg" alt="Medusa" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://vunokfertoas.github.io/medusa/"><b>⬆ Essential Tutorial Docs</b></a></p>
